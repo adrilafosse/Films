@@ -5,10 +5,33 @@ import './App.css';
 function App() {
   const [title, setTitle] = useState("");
   const [rating, setRating] = useState(1);
+  const [films, setFilms] = useState<{ title: string; rating: number }[]>([]);
 
   const addFilm = () => {
-    console.log("Titre :", title);
-    console.log("Note :", rating);
+    const film = { title, rating };
+    fetch("http://localhost:8080/api/films", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(film),
+    })
+      .then((data) => {
+        console.log("Film ajouté avec succès :", data);
+      })
+      .catch((error) => {
+        console.error("Erreur :", error);
+      });
+  };
+
+  const displayList = async () => {
+    try {
+      const response = await fetch("http://localhost:8080/api/films");
+      const data = await response.json();
+      setFilms(data); // On stocke la liste dans le state
+    } catch (error) {
+      console.error("Erreur lors de la récupération :", error);
+    }
   };
   return (
     <div className="App">
@@ -23,7 +46,15 @@ function App() {
 
       <button onClick={addFilm}>Valider</button>
 
-      <h2>Votre listes de films préférés</h2>
+      <h2>Voulez-vous récupérer votre listes de films préférés ?</h2>
+      <button onClick={displayList}>Afficher</button>
+      <ul>
+        {films.map((film, index) => (
+          <li key={index}>
+            {film.title} - {film.rating}/10
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
